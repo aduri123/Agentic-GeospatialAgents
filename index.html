@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agentic Geospatial — Domain AI Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff;
+    --ink:#0f172a;             /* primary text */
+    --muted:#6b7280;           /* secondary text */
+    --navy:#0b3558;            /* header text */
+    --blue:#2563eb;            /* accent */
+    --blue-weak:#e0efff;       /* light accent bg */
+    --line:#e5e9ef;            /* borders */
+    --chip-bg:#f8fafc;         /* chip */
+    --chip-bd:#e5e9ef;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Inter, Segoe UI, Arial, sans-serif; line-height:1.5;
+  }
+
+  /* Header */
+  header{
+    position:sticky; top:0; z-index:10;
+    background:#fff; border-bottom:1px solid var(--line);
+  }
+  .head-wrap{
+    max-width:1200px; margin:0 auto; padding:14px 16px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  h1{
+    margin:0; font-size:26px; font-weight:800; letter-spacing:.2px;
+    color:var(--navy);
+  }
+
+  /* Shell */
+  main{ padding:14px }
+  .max{ max-width:1200px; margin:0 auto }
+
+  /* Tabs */
+  .tabs{ display:flex; gap:10px; overflow:auto; padding:10px 2px 8px; }
+  .tab{
+    appearance:none; border:1px solid var(--line); background:#fff; color:#0b2940;
+    border-radius:999px; padding:7px 12px; font-size:13px; cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .tab:hover{ transform:translateY(-1px); box-shadow:0 1px 2px rgba(16,24,40,.06) }
+  .tab.active{ border-color:#93c5fd; background:var(--blue-weak); color:#093268 }
+
+  /* Legend */
+  .legend{ display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 12px }
+  .chip{
+    background:var(--chip-bg); border:1px solid var(--chip-bd);
+    color:#0b2940; padding:6px 10px; border-radius:999px;
+    font-size:12px; font-weight:500;
+  }
+
+  /* Card */
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:18px; box-shadow:0 1px 2px rgba(16,24,40,.04);
+  }
+  .card-header{ display:flex; align-items:center; gap:12px }
+  .title{ margin:0; font-size:20px; font-weight:700; color:#0b2940 }
+
+  /* Grid boxes */
+  .grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:14px }
+  @media (max-width:920px){ .grid{ grid-template-columns:1fr } }
+
+  .cbox{
+    position:relative; background:#fff; border:1px solid var(--line);
+    border-radius:12px; overflow:hidden;
+  }
+  .cbox::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--blue);
+  }
+  .cbox-head{ padding:9px 12px 8px 14px; border-bottom:1px solid var(--line); background:#fff }
+  .cbox-head h3{ margin:0; font-size:13px; font-weight:600; color:#0b3558; letter-spacing:.2px }
+  .cbox-body{ padding:12px 14px }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px }
+  .chips .chip{ background:#fff }
+
+  /* Footer */
+  footer{ margin:18px 0 26px; color:var(--muted); font-size:12px; text-align:right }
+
+  /* Utility */
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0 }
+</style>
+</head>
+<body>
+  <header>
+    <div class="head-wrap">
+      <h1>Agentic Geospatial — Domain AI Agents</h1>
+    </div>
+  </header>
+
+  <main>
+    <div class="max">
+      <div class="tabs" id="tabs" aria-label="Agent tabs"></div>
+
+      <div class="legend" aria-hidden="true">
+        <span class="chip">Sense</span>
+        <span class="chip">Plan</span>
+        <span class="chip">Act</span>
+        <span class="chip">Reflect</span>
+        <span class="chip">Output</span>
+        <span class="chip">Technology &amp; Tools</span>
+      </div>
+
+      <section class="card" id="card" aria-live="polite">
+        <div class="card-header">
+          <h2 class="title" id="title">Loading…</h2>
+        </div>
+
+        <div class="grid">
+          <div class="cbox">
+            <div class="cbox-head"><h3>Sense</h3></div>
+            <div class="cbox-body"><div class="chips" id="sense"></div></div>
+          </div>
+
+          <div class="cbox">
+            <div class="cbox-head"><h3>Plan</h3></div>
+            <div class="cbox-body"><div class="chips" id="plan"></div></div>
+          </div>
+
+          <div class="cbox">
+            <div class="cbox-head"><h3>Act</h3></div>
+            <div class="cbox-body"><div class="chips" id="act"></div></div>
+          </div>
+
+          <div class="cbox">
+            <div class="cbox-head"><h3>Reflect</h3></div>
+            <div class="cbox-body"><div class="chips" id="reflect"></div></div>
+          </div>
+
+          <div class="cbox">
+            <div class="cbox-head"><h3>Output</h3></div>
+            <div class="cbox-body"><div class="chips" id="output"></div></div>
+          </div>
+
+          <div class="cbox">
+            <div class="cbox-head"><h3>Technology &amp; Tools</h3></div>
+            <div class="cbox-body"><div class="chips" id="tools"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <footer>Aduri Sreenivas – MicroCenter Gulf</footer>
+    </div>
+  </main>
+
+<script>
+/* ---------- DATA: All Domain Agents ---------- */
+const AGENTS = [
+  {
+    key:"urban",
+    title:"🏙️ Zoning & Land-Use Compliance Agent",
+    sense:[
+      "Parcels & zoning layers",
+      "IFC/BIM site files",
+      "Planning / spatial / regulatory constraint layers",
+      "Referenced policy clauses"
+    ],
+    plan:[
+      "Provide rule-based explanations for pass/fail outcomes",
+      "Maintain versioned change logs for reviewers",
+      "Detect and suggest missing or conflicting zoning inputs"
+    ],
+    act:[
+      "Run buffers, intersects, and measurements",
+      "Compute coverage/FAR, visualize conflicts",
+      "Prepare alternative layouts (where possible)"
+    ],
+    reflect:[
+      "Explain pass/fail with exact rule IDs",
+      "Keep a change log for reviewers",
+      "Suggest missing data or conflicting rules"
+    ],
+    output:[
+      "Pass/Fail with reasons",
+      "Map highlights & GeoJSON layer",
+      "List of fixes for quick approval"
+    ],
+    tools:[
+      "ArcGIS Pro · GPServer",
+      "ArcGIS Knowledge (openCypher)",
+      "ArcPy · ArcGIS API for Python",
+      "ArcGIS Dashboards"
+    ]
+  },
+  {
+    key:"infra",
+    title:"🏗️ Infrastructure Coordination Agent",
+    sense:[
+      "Utility corridors & protection zones",
+      "Road centerlines & right-of-way (ROW)",
+      "As-built drawings and allowed traffic windows",
+      "Nearby active permits and past NOC decisions"
+    ],
+    plan:[
+      "Find clashes with utilities and constraints",
+      "Choose a safe trench/duct path",
+      "Draft traffic diversion plan and reinstatement steps"
+    ],
+    act:[
+      "Trace along corridors and place work zones",
+      "Schedule inspections and notify stakeholders",
+      "Generate a NOC/permit request package"
+    ],
+    reflect:[
+      "Monitor SLAs, identify workflow blockers, and log on-site notes",
+      "Attach verified evidence photos and inspection reports from field crews",
+      "Analyze outcomes and recommend design or schedule adjustments to minimize impact"
+    ],
+    output:[
+      "Approved scope with milestones",
+      "Reinstatement checklist & certificate draft",
+      "Clear task list for crews and inspectors"
+    ],
+    tools:[
+      "ArcGIS Utility Network · Roads & Highways",
+      "Workflow Manager · Field Maps · Survey123",
+      "ArcGIS Pro · ArcGIS API for Python · ArcGIS Dashboards"
+    ]
+  },
+  {
+    key:"registry",
+    title:"🏠 Land Registry Agent",
+    sense:[
+      "Parcels, surveys, titles, encumbrances",
+      "Lineage tables & historical versions",
+      "Cadastre accuracy flags"
+    ],
+    plan:[
+      "Detect gaps/overlaps & mis-links",
+      "Verify survey-to-title-to-parcel relations",
+      "Prepare correction candidates"
+    ],
+    act:[
+      "Suggest geometry edits with reasons",
+      "Open adjudication tasks for land officers",
+      "Automatically record traceable audit entries"
+    ],
+    reflect:[
+      "Analyze approval and rejection patterns to improve adjudication accuracy",
+      "Detect and highlight recurring data or documentation issues for correction"
+    ],
+    output:[
+      "Registry consistency report",
+      "Proposed fixes with who/what/why",
+      "Clickable audit history"
+    ],
+    tools:[
+      "ArcGIS Pro (Survey)",
+      "ArcGIS Knowledge · GeoAnalytics",
+      "ArcPy · FastAPI",
+      "ArcGIS Dashboards"
+    ]
+  },
+  {
+    key:"env",
+    title:"🌿 Environmental Monitoring Agent",
+    sense:[
+      "Satellite/drone imagery & sensors",
+      "Protected areas, EIAs, buffer rules",
+      "Emissions & discharge limits"
+    ],
+    plan:[
+      "Score environmental sensitivity vs. activity impact",
+      "Set thresholds and monitoring frequency",
+      "Route enforcement or mitigation"
+    ],
+    act:[
+      "Detect land-use changes and regulatory exceedances",
+      "Send alerts & work orders",
+      "Generate mitigation steps"
+    ],
+    reflect:[
+      "Calibrate detection thresholds and alert levels based on observed outcomes",
+      "Continuously refine monitoring priorities and frequency using historical performance and trend analysis"
+    ],
+    output:[
+      "Compliance dashboard",
+      "Mitigation actions with locations",
+      "Evidence bundle (maps, photos, rules)"
+    ],
+    tools:[
+      "ArcGIS Image/Analyst",
+      "Deep Learning models (U-Net, 3D U-Net)",
+      "ArcGIS API for Python · ArcGIS Dashboards"
+    ]
+  },
+  {
+    key:"facilities",
+    title:"🏫 Facilities Operations Agent",
+    sense:[
+      "BMS/IoT telemetry and alarms",
+      "Asset inventory & floor plans",
+      "Open work orders and safety checks"
+    ],
+    plan:[
+      "Prioritize preventive maintenance",
+      "Score asset health & risk",
+      "Schedule crews by location"
+    ],
+    act:[
+      "Issue work orders, assign routes",
+      "Log inspections with QR/indoor maps",
+      "Escalate critical issues"
+    ],
+    reflect:[
+      "Track asset reliability (MTBF), repair time (MTTR), and maintenance costs to evaluate performance",
+      "Analyze patterns to recommend optimal strategies — replacement, repair, or preventive maintenance"
+    ],
+    output:[
+      "Higher uptime targets",
+      "Daily/weekly action list",
+      "Safety & compliance summaries"
+    ],
+    tools:[
+      "ArcGIS Indoors · Field Maps",
+      "Workflow Manager · ArcGIS Dashboards",
+      "ArcGIS API for Python"
+    ]
+  },
+  {
+    key:"change",
+    title:"🛰️ Change Detection Agent",
+    sense:[
+      "Drone imagery, LiDAR, and satellite feeds",
+      "AOIs, capture plans, and baselines",
+      "Auto-verify each detected change against rules, permits, land records, and utility works to label it as legal or unauthorized"
+    ],
+    plan:[
+      "Select model type (buildings, roads, vegetation) and the temporal window",
+      "Cross-check detections with zoning/permit/land-record/utility data",
+      "Set confidence thresholds for ‘authorized’ vs ‘unauthorized’"
+    ],
+    act:[
+      "Process orthos/point clouds to extract change footprints",
+      "Label each change Authorized/Unauthorized with reason codes",
+      "Open investigation tasks for Unauthorized cases"
+    ],
+    reflect:[
+      "Incorporate reviewer feedback to fine-tune detection thresholds and model parameters",
+      "Track false positives and false negatives to continuously improve classification accuracy and reliability"
+    ],
+    output:[
+      "Change map layers with Authorized/Unauthorized labels",
+      "Case list with reasons and evidence attachments",
+      "Investigation packets ready for field follow-up"
+    ],
+    tools:[
+      "ArcGIS Drone2Map · ArcGIS Pro (Image/3D) · ArcGIS Image",
+      "ArcGIS API for Python · GeoAnalytics",
+      "ArcGIS Dashboards"
+    ]
+  },
+  {
+    key:"municipal",
+    title:"🏛️ Municipal Service Agent",
+    sense:[
+      "Citizen complaints, permit requests, and work orders",
+      "Location, photos, and voice/WhatsApp inputs",
+      "Open data & service KPIs"
+    ],
+    plan:[
+      "Classify requests and prioritize by policy and SLA",
+      "Match the right crews (skills, equipment, availability) to each job",
+      "Plan routes and appointment windows"
+    ],
+    act:[
+      "Auto-dispatch and keep citizens informed",
+      "Generate bilingual forms/reports (Arabic & English)",
+      "Close tasks with proof of work (photos/GPS stamps)"
+    ],
+    reflect:[
+      "Analyze citizen ratings and service outcomes to measure satisfaction and response effectiveness",
+      "Update standard operating procedures (SOPs) and response playbooks based on performance insights and recurring issues"
+    ],
+    output:[
+      "Clear status for complaints, permits, and work orders",
+      "Faster service delivery with ETA updates",
+      "Performance dashboards for managers"
+    ],
+    tools:[
+      "ArcGIS Hub · Workflow Manager",
+      "ArcGIS Pro · ArcGIS Dashboards · ArcGIS API for Python"
+    ]
+  },
+  {
+    key:"resources",
+    title:"🌳 Natural Resources Agent",
+    sense:[
+      "Field observations and resource inventory surveys",
+      "Time-series from sensors/remote sensing"
+    ],
+    plan:[
+      "Assess condition and trends",
+      "Allocate resources to priority areas"
+    ],
+    act:[
+      "Create conservation/rehabilitation tasks",
+      "Coordinate field teams and surveys"
+    ],
+    reflect:[
+      "Evaluate conservation and resource management effectiveness against defined targets and KPIs",
+      "Adjust monitoring indicators and scheduling intervals based on field outcomes and seasonal trends"
+    ],
+    output:[
+      "Sustainability metrics & maps",
+      "Optimized action plans"
+    ],
+    tools:[
+      "Survey123 · ArcGIS Knowledge",
+      "ArcGIS API for Python · ArcGIS Dashboards"
+    ]
+  },
+  {
+    key:"realestate",
+    title:"🏢 Real Estate Intelligence Agent",
+    sense:[
+      "Zoning and registry data; comparable sales (comps) and transactions",
+      "Market signals, amenities, and transit access"
+    ],
+    plan:[
+      "Run valuation and risk checks",
+      "Identify opportunities and constraints"
+    ],
+    act:[
+      "Auto-generate investor and permit briefs",
+      "Verify documents and site context"
+    ],
+    reflect:[
+      "Update valuation models and pricing features based on actual sales outcomes and market response",
+      "Document and explain key assumptions used in valuation to enhance transparency and trust"
+    ],
+    output:[
+      "Concise market intelligence snapshots",
+      "Transparent valuation reports"
+    ],
+    tools:[
+      "ArcGIS Pro · ArcGIS Dashboards · GeoAnalytics",
+      "ArcGIS API for Python"
+    ]
+  }
+];
+
+/* ---------- RENDER ---------- */
+const tabs = document.getElementById('tabs');
+const titleEl = document.getElementById('title');
+const slots = {
+  sense:document.getElementById('sense'),
+  plan:document.getElementById('plan'),
+  act:document.getElementById('act'),
+  reflect:document.getElementById('reflect'),
+  output:document.getElementById('output'),
+  tools:document.getElementById('tools'),
+};
+
+function chip(txt){
+  const s=document.createElement('span');
+  s.className='chip';
+  s.textContent=txt;
+  return s;
+}
+function fill(list, arr){
+  list.innerHTML='';
+  (Array.isArray(arr)?arr:[]).forEach(x=>list.appendChild(chip(x)));
+}
+function render(agent){
+  const a = agent || {};
+  titleEl.textContent = a.title || 'Untitled Agent';
+  fill(slots.sense, a.sense);
+  fill(slots.plan, a.plan);
+  fill(slots.act, a.act);
+  fill(slots.reflect, a.reflect);
+  fill(slots.output, a.output);
+  fill(slots.tools, a.tools);
+}
+function makeTabs(){
+  tabs.innerHTML='';
+  AGENTS.forEach((a,i)=>{
+    const t=document.createElement('button');
+    t.className='tab'+(i===0?' active':'');
+    let name=a.title;
+    try{ name=a.title.replace(/^\p{Extended_Pictographic}\s*/u,''); }catch{}
+    t.textContent=name || a.title || `Agent ${i+1}`;
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+      t.classList.add('active');
+      render(a);
+    });
+    tabs.appendChild(t);
+  });
+}
+makeTabs();
+render(AGENTS[0]);
+</script>
+</body>
+</html>
